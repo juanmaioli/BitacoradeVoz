@@ -38,6 +38,11 @@ Una aplicación web minimalista y accesible construida con **Node.js**, **Expres
    docker compose down
    ```
 
+3. **Usar la Imagen desde GitHub Container Registry (GHCR):**
+   ```bash
+   docker pull ghcr.io/juanmaioli/bitacoradevoz:latest
+   ```
+
 ---
 
 ## 🚀 Instalación Local (Sin Docker)
