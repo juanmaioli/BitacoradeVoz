@@ -1,9 +1,7 @@
-# Imagen base con Node.js y Python3 / FFmpeg para el procesamiento de voz
-FROM node:22-slim
+# Etapa 1: Construcción de dependencias (Node + Python CPU)
+FROM node:22-slim AS builder
 
-# Instalar FFmpeg, Python3 y dependencias de compilación para PyTorch/Whisper
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ffmpeg \
     python3 \
     python3-pip \
     python3-venv \
@@ -12,22 +10,34 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Copiar archivos de dependencias de Node
+# Dependencias de Node.js (solo producción)
 COPY package*.json ./
-RUN npm install --omit=dev
+RUN npm ci --omit=dev
 
-# Crear entorno virtual de Python e instalar Whisper y Torch CPU
-RUN python3 -m venv venv && \
-    ./venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel && \
-    ./venv/bin/pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple && \
-    ./venv/bin/pip install --no-cache-dir openai-whisper useful-moonshine keras einops soundfile librosa
+# Entorno virtual de Python con PyTorch solo CPU (sin librerías CUDA/NVIDIA)
+RUN python3 -m venv /app/venv && \
+    /app/venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel && \
+    /app/venv/bin/pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && \
+    /app/venv/bin/pip install --no-cache-dir openai-whisper useful-moonshine keras einops soundfile librosa && \
+    find /app/venv -type d -name "__pycache__" -exec rm -rf {} +
 
-# Copiar el código fuente de la aplicación
-COPY . .
+# Etapa 2: Imagen final liviana solo con runtime
+FROM node:22-slim
 
-# Preparar directorios de cache y almacenamiento con permisos para el usuario node (UID/GID 1000)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Crear directorios con permisos correctos antes de copiar (evita duplicar capas con chown -R)
 RUN mkdir -p /home/node/.cache /app/tmp_uploads /app/storage && \
     chown -R node:node /app /home/node
+
+COPY --from=builder --chown=node:node /app/node_modules ./node_modules
+COPY --from=builder --chown=node:node /app/venv ./venv
+COPY --chown=node:node . .
 
 USER node
 

@@ -28,9 +28,10 @@ Una aplicación web minimalista y accesible construida con **Node.js**, **Expres
 
 ## 🐳 Despliegue con Docker Compose
 
-1. **Compilar e Iniciar el Contenedor:**
+1. **Descargar e Iniciar el Contenedor (usando GHCR):**
    ```bash
-   docker compose up -d --build
+   docker compose pull
+   docker compose up -d
    ```
 
 2. **Detener el Servicio:**
@@ -38,9 +39,9 @@ Una aplicación web minimalista y accesible construida con **Node.js**, **Expres
    docker compose down
    ```
 
-3. **Usar la Imagen desde GitHub Container Registry (GHCR):**
+3. **Construir Imagen Localmente (opcional):**
    ```bash
-   docker pull ghcr.io/juanmaioli/bitacoradevoz:latest
+   docker build -t ghcr.io/juanmaioli/bitacoradevoz:latest .
    ```
 
 ---

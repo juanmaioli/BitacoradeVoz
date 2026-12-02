@@ -2,6 +2,10 @@ node_modules/
 venv/
 tmp_uploads/
 storage/
+ssl/
 .env
 .git
 .gitignore
+README.md
+compose.yml
+Dockerfile
