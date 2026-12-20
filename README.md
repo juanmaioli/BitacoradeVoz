@@ -1,6 +1,6 @@
 # 🎙️ Bitácora de Voz
 
-Una aplicación web minimalista y accesible construida con **Node.js**, **Express**, **ffmpeg** y **Whisper (Python)** que te permite grabar entradas de voz directamente desde el navegador (escritorio y dispositivos móviles) y convertirlas en notas en formato **Markdown** escritas en español.
+Una aplicación web minimalista y accesible construida con **Bun**, **Express**, **ffmpeg** y **Whisper (Python)** que te permite grabar entradas de voz directamente desde el navegador (escritorio y dispositivos móviles) y convertirlas en notas en formato **Markdown** escritas en español.
 
 ---
 
@@ -21,7 +21,7 @@ Una aplicación web minimalista y accesible construida con **Node.js**, **Expres
 
 ## ⚙️ Requisitos Previos
 
-- **Docker** y **Docker Compose** instalados (o bien Node.js v18+, FFmpeg y Python 3 en local).
+- **Docker** y **Docker Compose** instalados (o bien **Bun**, FFmpeg y Python 3 en local).
 - Certificados SSL opcionales en `./ssl/apache.key` y `./ssl/apache.crt` (para soporte HTTPS).
 
 ---
@@ -48,9 +48,9 @@ Una aplicación web minimalista y accesible construida con **Node.js**, **Expres
 
 ## 🚀 Instalación Local (Sin Docker)
 
-1. **Instalar dependencias de Node.js:**
+1. **Instalar dependencias con Bun:**
    ```bash
-   npm install
+   bun install
    ```
 
 2. **Configurar el entorno virtual de Python e instalar Whisper:**
@@ -69,7 +69,11 @@ Una aplicación web minimalista y accesible construida con **Node.js**, **Expres
 
 4. **Ejecutar la aplicación:**
    ```bash
-   node server.js
+   bun start
+   ```
+   Para desarrollo con recarga automática:
+   ```bash
+   bun dev
    ```
 
 ---

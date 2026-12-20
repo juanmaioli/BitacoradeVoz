@@ -4,4 +4,6 @@ tmp_uploads/
 .env
 storage/
 storage/*
+GEMINI.md
+
 

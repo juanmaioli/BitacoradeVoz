@@ -1,9 +1,11 @@
 {
   "name": "bitacora-de-voz",
-  "version": "1.6.5",
+  "version": "1.7.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
+    "start": "bun server.js",
+    "dev": "bun --watch server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

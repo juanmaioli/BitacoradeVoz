@@ -1,46 +1,51 @@
-# Etapa 1: Construcción de dependencias (Node + Python CPU)
-FROM node:22-slim AS builder
+# Etapa 0: Binario oficial de Bun
+FROM oven/bun:1-slim AS bun-bin
+
+# Etapa 1: Construcción de dependencias (Bun + Python 3.11 CPU)
+FROM python:3.11-slim AS builder
+
+COPY --from=bun-bin /usr/local/bin/bun /usr/local/bin/bun
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 \
-    python3-pip \
-    python3-venv \
     build-essential \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Dependencias de Node.js (solo producción)
-COPY package*.json ./
-RUN npm ci --omit=dev
+# Dependencias de Bun (solo producción)
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
 
 # Entorno virtual de Python con PyTorch solo CPU (sin librerías CUDA/NVIDIA)
 RUN python3 -m venv /app/venv && \
-    /app/venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel && \
-    /app/venv/bin/pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && \
-    /app/venv/bin/pip install --no-cache-dir openai-whisper useful-moonshine keras einops soundfile librosa && \
+    /app/venv/bin/pip install --no-cache-dir --upgrade pip "setuptools<81" wheel && \
+    /app/venv/bin/pip install --no-cache-dir torch==2.4.1 --index-url https://download.pytorch.org/whl/cpu && \
+    /app/venv/bin/pip install --no-cache-dir --no-build-isolation openai-whisper && \
+    /app/venv/bin/pip install --no-cache-dir useful-moonshine keras einops soundfile librosa && \
     find /app/venv -type d -name "__pycache__" -exec rm -rf {} +
 
 # Etapa 2: Imagen final liviana solo con runtime
-FROM node:22-slim
+FROM python:3.11-slim
+
+COPY --from=bun-bin /usr/local/bin/bun /usr/local/bin/bun
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
-    python3 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Crear directorios con permisos correctos antes de copiar (evita duplicar capas con chown -R)
-RUN mkdir -p /home/node/.cache /app/tmp_uploads /app/storage && \
-    chown -R node:node /app /home/node
+# Usuario bun (UID 1000 para coincidir con compose.yml) y directorios con permisos correctos
+RUN useradd -m -u 1000 bun && \
+    mkdir -p /home/bun/.cache /app/tmp_uploads /app/storage && \
+    chown -R bun:bun /app /home/bun
 
-COPY --from=builder --chown=node:node /app/node_modules ./node_modules
-COPY --from=builder --chown=node:node /app/venv ./venv
-COPY --chown=node:node . .
+COPY --from=builder --chown=bun:bun /app/node_modules ./node_modules
+COPY --from=builder --chown=bun:bun /app/venv ./venv
+COPY --chown=bun:bun . .
 
-USER node
+USER bun
 
 EXPOSE 3000
 
-CMD ["node", "server.js"]
+CMD ["bun", "server.js"]
